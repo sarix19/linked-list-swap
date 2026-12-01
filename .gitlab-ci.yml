@@ -20,6 +20,6 @@ mirror_to_github:
   before_script:
     - apk add --no-cache git
   script:
-    - git push --mirror https://oauth2:${GITHUB_TOKEN}@github.com/USERNAME/PROJECT.git
+    - git push --mirror https://oauth2:${GITHUB_TOKEN}@github.com/sgried/linked_list_swap.git
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
