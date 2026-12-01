@@ -30,7 +30,7 @@ svg text{fill:var(--fg);font:500 14px var(--mono);text-anchor:middle;dominant-ba
 <body>
 <main>
 <h1>Linked list swap, step by step</h1>
-<p>Build the list 10 20 30 40, then run swap(0) and swap(2). Swapping changes pointers only; nodes and values stay where they are in memory. Use the buttons or the arrow keys.</p>
+<p>Start with the list 10 20 30 40, then run swap(0) and swap(2). Swapping changes pointers only; nodes and values stay where they are in memory. Use the buttons or the arrow keys.</p>
 <div class="row" id="ch"></div>
 <div class="box"><svg id="sv" viewBox="0 0 680 250" role="img" aria-label="Current state of the linked list">
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5"/></marker></defs><g id="g"></g></svg></div>
@@ -41,22 +41,14 @@ svg text{fill:var(--fg);font:500 14px var(--mono);text-anchor:middle;dominant-ba
 <script>
 const V={A:10,B:20,C:30,D:40};
 const C={
-ctor:["our_list::our_list() {","  this->head = nullptr;","}"],
-push:["void our_list::push_front(int e) {","  this->head = new lnode { e, this->head };","}"],
 s0:["if (index == 0) {","  assert(this->head != nullptr);","  assert(this->head->next != nullptr);","  lnode* tmp = this->head->next;","  this->head->next = this->head->next->next;","  tmp->next = this->head;","  this->head = tmp;","}"],
 sn:["lnode* prev = nullptr;","lnode* curr = this->head;","while (index > 0) {","  prev = curr;","  curr = curr->next;","  --index;","}","assert(curr != nullptr);","assert(curr->next != nullptr);","lnode* tmp = curr->next;","curr->next = curr->next->next;","tmp->next = curr;","prev->next = tmp;"]};
 const S=[],chs=[];
 let st={pos:{},nx:{},head:null,vars:{}};
 function add(k,lines,t,why,mod,hot){if(mod)mod(st);S.push({...JSON.parse(JSON.stringify(st)),k,lines,t,why,hot:hot||[]});}
 const chap=n=>chs.push([n,S.length]);
-chap("1. Build");
-add("ctor",[1],"head = nullptr","An empty list has no nodes. Without this line head would hold an indeterminate address, and following it would be undefined behaviour. nullptr also marks the end of the list.",null,["head"]);
-const order=[];
-["D","C","B","A"].forEach(id=>{
-add("push",[1],"new lnode { "+V[id]+", head }","First the right side runs: allocate a node on the heap and point its next at the current first node. This keeps the old list reachable before head changes.",s=>{order.forEach((o,i)=>s.pos[o]=i+1);s.pos[id]=0;s.nx[id]=s.head;},[id]);
-add("push",[1],"head = (new node)","Now head points at the new node, so it is first. No other node is touched and no loop is needed, so push_front takes constant time.",s=>{s.head=id;},["head"]);
-order.unshift(id);});
-chap("2. swap(0)");
+st={pos:{A:0,B:1,C:2,D:3},nx:{A:"B",B:"C",C:"D",D:null},head:"A",vars:{}};
+chap("1. swap(0)");
 add("s0",[0],"swap(0)","Index 0 needs its own branch. No node comes before the first one, so head itself must be changed.");
 add("s0",[1,2],"assert two nodes exist","Swapping needs two nodes. head is checked first, because head->next is only safe to read if head is not null.");
 add("s0",[3],"tmp = head->next","Remember node 20. The next line overwrites head's link to it, so without tmp it would be lost.",s=>{s.vars={tmp:"B"};});
@@ -64,7 +56,7 @@ add("s0",[4],"head->next = head->next->next","Node 10 skips over 20 and links to
 add("s0",[5],"tmp->next = head","Node 20 now points back at 10. This puts 20 in front of 10. head still means node 10 here.",s=>{s.nx.B="A";},["B"]);
 add("s0",[6],"head = tmp","The list must start at 20. This comes last because the previous lines used head to find node 10.",s=>{s.head="B";},["head"]);
 add("s0",[7],"result: 20 10 30 40","Only the drawing is rearranged here. Nodes never move in memory and values are never copied. tmp goes out of scope.",s=>{s.pos.B=0;s.pos.A=1;s.vars={};});
-chap("3. swap(2)");
+chap("2. swap(2)");
 add("sn",[0,1],"prev = nullptr, curr = head","index is 2. A node only knows its successor, so we walk from the front and keep the node behind us in prev.",s=>{s.vars={prev:null,curr:"B"};});
 add("sn",[3,4,5],"loop pass 1, index 2 to 1","prev takes curr's place before curr moves on, so prev always stays one node behind. index counts the steps left.",s=>{s.vars={prev:"B",curr:"A"};});
 add("sn",[3,4,5],"loop pass 2, index 1 to 0","curr is now at position 2 (value 30). index is 0, so the loop stops.",s=>{s.vars={prev:"A",curr:"C"};});
@@ -75,23 +67,22 @@ add("sn",[11],"tmp->next = curr","40 now points to 30, which reverses the order 
 add("sn",[12],"prev->next = tmp","10 still points to 30. Redirect it to 40, or 40 would be skipped. This is why prev was tracked.",s=>{s.nx.A="D";},["A"]);
 add("sn",[],"result: 20 10 40 30","The chain now reads correctly from head. Local variables disappear when the function returns. The nodes stay on the heap.",s=>{s.pos.D=2;s.pos.C=3;s.vars={};});
 
-const $=i=>document.getElementById(i),X=s=>110+s*120;
+const $=i=>document.getElementById(i),X=s=>60+s*125;
 let i=0,cur={},raf,timer=null;
 const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
 function draw(s){
 const P=id=>id===null?{x:590,w:72}:{x:cur[id],w:80};
 const box=(c,x,y,w,h,t)=>`<rect class="${c}" x="${x}" y="${y}" width="${w}" height="${h}" rx="5"/>`+(t===undefined?"":`<text x="${x+w/2}" y="${y+h/2}">${t}</text>`);
-let h=box("z",590,110,72,44,"null")+box("h",12,110,58,44,"head");
+let h=box("z",590,110,72,44,"null");
 const link=(sx,to,hot)=>{const t=P(to);let d;
 if(t.x-(sx<70?70:sx+15)>0&&t.x-(sx<70?70:sx+15)<90)d=`M${sx<70?70:sx} 132L${t.x-3} 132`;else{const dp=t.x<sx?245:210;d=`M${sx} 154C${sx} ${dp} ${t.x+24} ${dp} ${t.x+24} 158`;}
 return `<path d="${d}" fill="none" style="stroke:var(${hot?'--accent':'--dim'})" stroke-width="${hot?3:1.5}" marker-end="url(#arrow)"/>`;};
 for(const id in s.pos){const x=cur[id];h+=box("n",x,110,50,44,V[id])+box("n",x+50,110,30,44)+`<circle cx="${x+65}" cy="132" r="3" style="fill:var(--fg)"/>`;}
 for(const id in s.pos)h+=link(cur[id]+65,s.nx[id],s.hot.includes(id));
-h+=link(41,s.head,s.hot.includes("head"));
 const cnt={};
-for(const n in s.vars){const to=s.vars[n],k=String(to),c=cnt[k]||0;cnt[k]=c+1;const t=P(to),cx=t.x+t.w/2,y=52-c*34;
-h+=box("v",cx-30,y,60,26,n);
-if(!c)h+=`<path d="M${cx} 78L${cx} 107" style="stroke:var(--varl)" stroke-width="1.5" marker-end="url(#arrow)"/>`;}
+for(const [n,to] of [["head",s.head],...Object.entries(s.vars)]){const hot=n==="head"&&s.hot.includes("head");const k=String(to),c=cnt[k]||0;cnt[k]=c+1;const t=P(to),cx=t.x+t.w/2,y=52-c*34;
+h+=box(n==="head"?"h":"v",cx-30,y,60,26,n);
+if(!c)h+=`<path d="M${cx} 78L${cx} 107" style="stroke:var(${hot?'--accent':n==='head'?'--headl':'--varl'})" stroke-width="${hot?3:1.5}" marker-end="url(#arrow)"/>`;}
 $("g").innerHTML=h;}
 const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
 function show(n){
