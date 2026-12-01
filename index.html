@@ -57,7 +57,7 @@ add("s0",[5],"tmp->next = head","Node 20 now points back at 10. This puts 20 in 
 add("s0",[6],"head = tmp","The list must start at 20. This comes last because the previous lines used head to find node 10.",s=>{s.head="B";},["head"]);
 add("s0",[7],"result: 20 10 30 40","Only the drawing is rearranged here. Nodes never move in memory and values are never copied. tmp goes out of scope.",s=>{s.pos.B=0;s.pos.A=1;s.vars={};});
 chap("2. swap(2)");
-add("sn",[0,1],"prev = nullptr, curr = head","index is 2. A node only knows its successor, so we walk from the front and keep the node behind us in prev.",s=>{s.vars={prev:null,curr:"B"};});
+add("sn",[0,1],"prev = nullptr, curr = head","index is 2 (means that we want to switch the lnode at index 2 (remainder, we start at index 0) with the lnode after it). A node only knows its next node, so we walk from the front and keep the node behind us in prev.",s=>{s.vars={prev:null,curr:"B"};});
 add("sn",[3,4,5],"loop pass 1, index 2 to 1","prev takes curr's place before curr moves on, so prev always stays one node behind. index counts the steps left.",s=>{s.vars={prev:"B",curr:"A"};});
 add("sn",[3,4,5],"loop pass 2, index 1 to 0","curr is now at position 2 (value 30). index is 0, so the loop stops.",s=>{s.vars={prev:"A",curr:"C"};});
 add("sn",[7,8],"assert curr and curr->next","We swap curr with its successor, so both must exist. Here they are 30 and 40.");
